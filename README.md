@@ -12,6 +12,7 @@ Non è necessario installare Docker separatamente, compilare immagini Docker o d
 |---|---|---|
 | `bufoverflow-modern` | Buffer overflow, analisi della memoria e tecniche di exploit | `v1.0.1` |
 | `buf64-modern` | Buffer overflow su architettura x86-64 ed esecuzione di shellcode | `buf64-modern-v1.0.1` |
+| `retlibc-modern` | Return-to-libc su architettura x86 a 32 bit | `retlibc-modern-v1.0.0` (Experimental) |
 
 ### bufoverflow-modern
 
@@ -34,6 +35,26 @@ La dimensione del buffer vulnerabile è parametrizzata individualmente da Labtai
 **Immagine Docker pubblica:**
 
 `ghcr.io/cybersecurity-teaching-labs/buf64-modern.buf64.student:latest`
+
+### retlibc-modern
+
+Laboratorio dedicato allo studio degli attacchi **return-to-libc** su architettura x86 a 32 bit.
+
+L'esercitazione permette di analizzare un programma vulnerabile a buffer overflow, studiare l'organizzazione dello stack e le convenzioni di chiamata delle funzioni, individuare funzioni della libreria C e comprendere come sia possibile reindirizzare il flusso di esecuzione verso codice già presente in memoria.
+
+Vengono inoltre analizzate alcune contromisure, tra cui NX e stack canary.
+
+**Ambiente:** Ubuntu 24.04 LTS, GCC 13, GDB 15.1, pwndbg e Pwntools, con supporto per programmi x86 a 32 bit.
+
+La dimensione del buffer vulnerabile è parametrizzata individualmente da Labtainers.
+
+**Immagine Docker pubblica:**
+
+`ghcr.io/cybersecurity-teaching-labs/retlibc-modern.retlibc.student:latest`
+
+**Stato: Experimental.** Sono stati verificati l'ambiente di esecuzione, il buffer overflow, il controllo dell'indirizzo di ritorno, il trasferimento del controllo verso una funzione della libc mediante GDB e il funzionamento della protezione stack canary. Non è stata ancora completata la validazione end-to-end di un exploit return-to-libc costruito esclusivamente tramite il file di input vulnerabile.
+
+Il grading automatico non è previsto per questa versione.
 
 ## 1. Installazione dei laboratori
 
@@ -73,6 +94,20 @@ docker pull ghcr.io/cybersecurity-teaching-labs/bufoverflow-modern.bufoverflow.s
 docker pull ghcr.io/cybersecurity-teaching-labs/buf64-modern.buf64.student:latest
 ```
 
+### Installazione di retlibc-modern
+
+**1. Installare l'IModule:**
+
+```bash
+./bin/imodule https://github.com/cybersecurity-teaching-labs/labtainers-distribution/releases/download/retlibc-modern-v1.0.0/retlibc-modern-imodule-v1.0.0.tar
+```
+
+**2. Scaricare l'immagine Docker:**
+
+```bash
+docker pull ghcr.io/cybersecurity-teaching-labs/retlibc-modern.retlibc.student:latest
+```
+
 ### Note sull'installazione
 
 Le immagini Docker sono pubbliche e non richiedono autenticazione a GitHub Container Registry.
@@ -109,6 +144,14 @@ Si aprirà il terminale del container `ubuntu@bufoverflow`.
 
 Si aprirà il terminale del container `ubuntu@buf64`.
 
+### Avvio di retlibc-modern
+
+```bash
+./bin/labtainer retlibc-modern
+```
+
+Si aprirà il terminale del container `ubuntu@retlibc`.
+
 Seguire le istruzioni disponibili nel manuale dell'esercitazione.
 
 Tutte le attività devono essere svolte esclusivamente nell'ambiente didattico predisposto.
@@ -132,6 +175,16 @@ Le configurazioni dei laboratori sono predisposte per consentire lo studio contr
 
 Non modificare le impostazioni globali di sicurezza della VM, del kernel o di Docker.
 
+### Indicazioni specifiche per retlibc-modern
+
+Il laboratorio utilizza programmi x86 a 32 bit e comprende un programma intenzionalmente vulnerabile, il cui codice sorgente è disponibile agli studenti.
+
+Il file `exploit.c` fornito nel laboratorio è uno scheletro da completare durante l'esercitazione: **non è previsto che venga compilato senza modifiche**.
+
+Il laboratorio include anche attività di analisi del comportamento del programma e delle protezioni dello stack.
+
+Data la natura sperimentale della release, eventuali anomalie riscontrate durante l'esercitazione devono essere segnalate al docente, indicando i comandi utilizzati e i messaggi prodotti dagli strumenti.
+
 ## 4. Chiusura del laboratorio e salvataggio della consegna
 
 Al termine dell'esercitazione, uscire dalla shell del laboratorio, se necessario:
@@ -152,7 +205,7 @@ Eseguire:
 ./bin/stoplab
 ```
 
-Labtainers arresta il laboratorio e salva automaticamente i risultati.
+Labtainers arresta il laboratorio e salva automaticamente i risultati, quando previsti e disponibili.
 
 Il percorso dei risultati viene visualizzato al termine dell'operazione.
 
@@ -184,13 +237,31 @@ Verificare il file di consegna:
 ls -lh ~/labtainer_xfer/buf64-modern/*.lab
 ```
 
+### Risultati di retlibc-modern
+
+Directory:
+
+```text
+/home/student/labtainer_xfer/retlibc-modern
+```
+
+Verificare gli eventuali file di consegna:
+
+```bash
+ls -lh ~/labtainer_xfer/retlibc-modern/
+```
+
+Per `retlibc-modern` non è previsto il grading automatico. Le modalità di valutazione e consegna saranno indicate dal docente.
+
 ### Consegna
 
-**Consegnare il file con estensione `.lab`**, seguendo le istruzioni comunicate dal docente.
+**Per i laboratori che prevedono la consegna di un file `.lab`, consegnare tale file** seguendo le istruzioni comunicate dal docente.
 
 Non estrarre, rinominare o modificare il contenuto del file `.lab`.
 
 Non consegnare gli archivi ZIP contenuti al suo interno.
+
+Per `retlibc-modern`, attenersi alle specifiche istruzioni di consegna comunicate dal docente.
 
 ## 5. Problemi comuni
 
@@ -248,6 +319,12 @@ Non eliminare manualmente i container e non modificare i risultati.
 
 Conservare l'errore completo e contattare il docente.
 
+### `exploit.c` non viene compilato in retlibc-modern
+
+Il sorgente iniziale contiene intenzionalmente dei segnaposto che gli studenti devono sostituire durante lo svolgimento dell'esercitazione.
+
+Gli errori relativi a identificatori come `X`, `Y`, `Z` o all'espressione `some address` sono quindi previsti quando si tenta di compilare il file originale senza averlo completato.
+
 ### Problemi con GDB o pwndbg
 
 Utilizzare gli strumenti già installati nel container.
@@ -269,6 +346,8 @@ Utilizzare esclusivamente gli URL e le versioni comunicati dal docente.
 Gli IModule sono distribuiti tramite release GitHub; le immagini Docker sono pubblicate su GitHub Container Registry.
 
 Il tag Docker `latest` identifica la versione disponibile per l'utilizzo corrente, ma può cambiare nel tempo.
+
+Le versioni contrassegnate come **Experimental** sono distribuite per uso didattico, ma possono presentare funzionalità non ancora completamente validate.
 
 Non aggiornare autonomamente i laboratori durante lo svolgimento delle esercitazioni, salvo indicazione del docente.
 
