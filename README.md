@@ -13,6 +13,7 @@ Non è necessario installare Docker separatamente, compilare immagini Docker o d
 | `bufoverflow-modern` | Buffer overflow, analisi della memoria e tecniche di exploit | `v1.0.1` |
 | `buf64-modern` | Buffer overflow su architettura x86-64 ed esecuzione di shellcode | `buf64-modern-v1.0.1` |
 | `retlibc-modern` | Return-to-libc su architettura x86 a 32 bit | `retlibc-modern-v1.0.0` (Experimental) |
+| `formatstring-modern` | Vulnerabilità di format string su architettura x86 a 32 bit | `formatstring-modern-v0.1.0` (Experimental) |
 
 ### bufoverflow-modern
 
@@ -55,6 +56,18 @@ La dimensione del buffer vulnerabile è parametrizzata individualmente da Labtai
 **Stato: Experimental.** Sono stati verificati l'ambiente di esecuzione, il buffer overflow, il controllo dell'indirizzo di ritorno, il trasferimento del controllo verso una funzione della libc mediante GDB e il funzionamento della protezione stack canary. Non è stata ancora completata la validazione end-to-end di un exploit return-to-libc costruito esclusivamente tramite il file di input vulnerabile.
 
 Il grading automatico non è previsto per questa versione.
+
+### formatstring-modern
+
+Laboratorio dedicato allo studio delle vulnerabilità di **format string** su architettura x86 a 32 bit. L'esercitazione permette di osservare la lettura di valori dallo stack tramite specificatori di formato controllati dall'utente, comprendere il funzionamento di `%n` e confrontare il comportamento di un programma vulnerabile con quello di una versione corretta.
+
+**Ambiente:** Ubuntu 24.04 LTS, compilazione x86 a 32 bit, GDB/pwndbg e Pwntools.
+
+**Immagine Docker pubblica:**
+
+`ghcr.io/cybersecurity-teaching-labs/formatstring-modern.formatstring.student:latest`
+
+**Stato: Experimental.** Sono stati verificati l'avvio sulla VM ufficiale, l'esecuzione normale, la lettura dello stack mediante format string, la correzione della chiamata a `printf` e il funzionamento dello specificatore `%n` in un programma dimostrativo. **Non è stata ancora validata la modifica delle variabili `secret[]` mediante input al programma vulnerabile.**
 
 ## 1. Installazione dei laboratori
 
@@ -108,6 +121,20 @@ docker pull ghcr.io/cybersecurity-teaching-labs/buf64-modern.buf64.student:lates
 docker pull ghcr.io/cybersecurity-teaching-labs/retlibc-modern.retlibc.student:latest
 ```
 
+### Installazione di formatstring-modern
+
+**1. Installare l'IModule:**
+
+```bash
+./bin/imodule https://github.com/cybersecurity-teaching-labs/labtainers-distribution/releases/download/formatstring-modern-v0.1.0/formatstring-modern-imodule-v0.1.0.tar
+```
+
+**2. Scaricare l'immagine Docker:**
+
+```bash
+docker pull ghcr.io/cybersecurity-teaching-labs/formatstring-modern.formatstring.student:latest
+```
+
 ### Note sull'installazione
 
 Le immagini Docker sono pubbliche e non richiedono autenticazione a GitHub Container Registry.
@@ -152,6 +179,14 @@ Si aprirà il terminale del container `ubuntu@buf64`.
 
 Si aprirà il terminale del container `ubuntu@retlibc`.
 
+### Avvio di formatstring-modern
+
+```bash
+./bin/labtainer formatstring-modern
+```
+
+Si aprirà il terminale del container `ubuntu@formatstring`.
+
 Seguire le istruzioni disponibili nel manuale dell'esercitazione.
 
 Tutte le attività devono essere svolte esclusivamente nell'ambiente didattico predisposto.
@@ -184,6 +219,12 @@ Il file `exploit.c` fornito nel laboratorio è uno scheletro da completare duran
 Il laboratorio include anche attività di analisi del comportamento del programma e delle protezioni dello stack.
 
 Data la natura sperimentale della release, eventuali anomalie riscontrate durante l'esercitazione devono essere segnalate al docente, indicando i comandi utilizzati e i messaggi prodotti dagli strumenti.
+
+### Indicazioni specifiche per formatstring-modern
+
+Il programma `vul_prog` utilizza una chiamata a `printf` con una stringa di formato controllata dall'utente. Il laboratorio consente di osservare la lettura di dati dallo stack e di analizzare lo specificatore `%n`, insieme alle modalità corrette di stampa dei dati inseriti dall'utente.
+
+Questa release è sperimentale: l'esercizio di modifica delle variabili `secret[]` attraverso l'input vulnerabile non è stato ancora validato end-to-end. Segnalare al docente eventuali anomalie, riportando comandi ed errori.
 
 ## 4. Chiusura del laboratorio e salvataggio della consegna
 
@@ -252,6 +293,22 @@ ls -lh ~/labtainer_xfer/retlibc-modern/
 ```
 
 Per `retlibc-modern` non è previsto il grading automatico. Le modalità di valutazione e consegna saranno indicate dal docente.
+
+### Risultati di formatstring-modern
+
+Directory:
+
+```text
+/home/student/labtainer_xfer/formatstring-modern
+```
+
+Per verificare gli eventuali risultati disponibili:
+
+```bash
+ls -lh ~/labtainer_xfer/formatstring-modern/
+```
+
+Le modalità di valutazione e consegna per questa versione sperimentale saranno indicate dal docente.
 
 ### Consegna
 
@@ -324,6 +381,10 @@ Conservare l'errore completo e contattare il docente.
 Il sorgente iniziale contiene intenzionalmente dei segnaposto che gli studenti devono sostituire durante lo svolgimento dell'esercitazione.
 
 Gli errori relativi a identificatori come `X`, `Y`, `Z` o all'espressione `some address` sono quindi previsti quando si tenta di compilare il file originale senza averlo completato.
+
+### In formatstring-modern l'input `%08x` stampa valori di memoria
+
+È il comportamento atteso del programma intenzionalmente vulnerabile, non un malfunzionamento del terminale. Seguire le indicazioni del manuale e limitare gli esperimenti al container del laboratorio.
 
 ### Problemi con GDB o pwndbg
 
